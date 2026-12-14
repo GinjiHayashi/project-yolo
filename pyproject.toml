@@ -1,0 +1,30 @@
+[project]
+name = "project-yolo"
+version = "0.1.0"
+description = "YOLOによる物体認識の練習用リポジトリ"
+readme = "README.md"
+requires-python = "==3.13.*"
+dependencies = [
+    "ultralytics==8.4.237", # YOLOによる物体検出
+    "torch",                # ultralyticsが使う計算ライブラリ
+    "torchvision",          # 同上
+    "pillow",               # 画像として読み込めるかの確認
+]
+
+[dependency-groups]
+dev = ["ruff"]
+
+# torchは、GPU用の部品を含まないCPU版を、PyTorch公式の配布元から取得する。
+# 指定しないと、Linuxでは容量の大きいGPU版が導入される。
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true # 上で指定したライブラリだけに使う
+
+[tool.ruff]
+# Spec Kitが管理するファイルは、整形やリントの対象にしない
+extend-exclude = [".claude", ".specify"]

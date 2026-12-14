@@ -1,0 +1,17 @@
+# 入力画像、学習済みモデル、実行結果(取得手順はREADME.mdを参照)
+# 先頭の / は、リポジトリ直下のフォルダだけを対象にする指定
+/data/
+/models/
+/outputs/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.ruff_cache/
+
+# 秘密情報、エディタ、OS
+.env*
+.vscode/
+.idea/
+.DS_Store

@@ -32,9 +32,9 @@ description: "画像1枚の物体検出のタスク一覧"
 
 **Purpose**: 依存を導入し、ruffを使える状態にする
 
-- [ ] T001 `.gitignore`を作成し、`data/`、`models/`、`outputs/`、`.venv/`、`__pycache__/`、`.ruff_cache/`を除外する
-- [ ] T002 `pyproject.toml`と`.python-version`を作成し、Python 3.13、ultralytics 8.4.237、torch、torchvision、pillowと、開発用のruffを設定する。torchとtorchvisionは、PyTorch公式のCPU版の配布元から取得するよう指定する
-- [ ] T003 `uv sync`を実行して`uv.lock`を作成し、導入されたtorchがCPU版であることを確認する
+- [X] T001 `.gitignore`を作成し、`data/`、`models/`、`outputs/`、`.venv/`、`__pycache__/`、`.ruff_cache/`を除外する
+- [X] T002 `pyproject.toml`と`.python-version`を作成し、Python 3.13、ultralytics 8.4.237、torch、torchvision、pillowと、開発用のruffを設定する。torchとtorchvisionは、PyTorch公式のCPU版の配布元から取得するよう指定する
+- [X] T003 `uv sync`を実行して`uv.lock`を作成し、導入されたtorchがCPU版であることを確認する
 
 ---
 
@@ -44,10 +44,10 @@ description: "画像1枚の物体検出のタスク一覧"
 
 **⚠️ CRITICAL**: このフェーズが終わるまで、ストーリーの実装を始めない
 
-- [ ] T004 `uv run yolo settings sync=False`を実行し、開発元と同期する設定が無効になったことを確認する(手順は`specs/001-image-object-detection/quickstart.md`の「準備」)
-- [ ] T005 同じ手順で`data/street.jpg`と`models/yolo26s.pt`を取得し、SHA-256の照合が両方とも`OK`になることを確認する
-- [ ] T006 `README.md`に、セットアップ手順(T003〜T005の内容)と、画像、モデル、ライブラリの出典とライセンスを書く。内容は`specs/001-image-object-detection/research.md`の1〜3と6に合わせる
-- [ ] T007 【利用者】`README.md`の手順と`pyproject.toml`の内容を確認する。確認後、`data/`と`models/`が差分に含まれないことを確かめてコミットする
+- [X] T004 `uv run yolo settings sync=False`を実行し、開発元と同期する設定が無効になったことを確認する(手順は`specs/001-image-object-detection/quickstart.md`の「準備」)
+- [X] T005 同じ手順で`data/street.jpg`と`models/yolo26s.pt`を取得し、SHA-256の照合が両方とも`OK`になることを確認する
+- [X] T006 `README.md`に、セットアップ手順(T003〜T005の内容)と、画像、モデル、ライブラリの出典とライセンスを書く。内容は`specs/001-image-object-detection/research.md`の1〜3と6に合わせる
+- [X] T007 【利用者】`README.md`の手順と`pyproject.toml`の内容を確認する。確認後、`data/`と`models/`が差分に含まれないことを確かめてコミットする
 
 **Checkpoint**: 依存、画像、モデルがそろい、実装を始められる
 
