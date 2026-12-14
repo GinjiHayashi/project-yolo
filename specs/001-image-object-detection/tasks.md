@@ -62,12 +62,12 @@ description: "画像1枚の物体検出のタスク一覧"
 
 ### Implementation for User Story 1
 
-- [ ] T008 [US1] `detect.py`を作成し、画像のパスを引数で受け取り、検出の前に入力を確認する処理を書く。`data-model.md`の`入力画像.パス`と`入力画像.形式`の検証に従い、画像として最後まで読み込めるかはPillowで確かめる。モデルのファイルの有無も確認する。エラーの表示と終了コードは`contracts/cli.md`に従う
-- [ ] T009 [US1] `detect.py`に、`models/yolo26s.pt`を使ってCPUで検出する処理を追加する。入力サイズとしきい値は、`data-model.md`の`実行条件.入力サイズ`、`実行条件.信頼度のしきい値`、`実行条件.重なり(IoU)のしきい値`の既定値を明示して渡し、それぞれの意味をコメントに書く
-- [ ] T010 [US1] `detect.py`に、検出結果を描いた画像を`outputs/<名前>_detected.png`に保存し、`contracts/cli.md`の「画面の表示」にある項目を表示する処理を追加する
-- [ ] T011 [US1] `detect.py`に`uv run ruff check`と`uv run ruff format`を実行し、指摘を解消する。`quickstart.md`のUS1の手順を実行し、期待する結果と比べる
-- [ ] T012 [US1] `README.md`に、画像を検出する実行方法と出力ファイルの説明を追加する
-- [ ] T013 [US1] 【利用者】コードの説明、実行方法、確認点の提示を受け、`detect.py`を読んで`quickstart.md`のUS1(理解の確認とエラーの確認を含む)を行う。確認後にコミットする
+- [X] T008 [US1] `detect.py`を作成し、画像のパスを引数で受け取り、検出の前に入力を確認する処理を書く。`data-model.md`の`入力画像.パス`と`入力画像.形式`の検証に従い、画像として最後まで読み込めるかはPillowで確かめる。モデルのファイルの有無も確認する。エラーの表示と終了コードは`contracts/cli.md`に従う
+- [X] T009 [US1] `detect.py`に、`models/yolo26s.pt`を使ってCPUで検出する処理を追加する。入力サイズとしきい値は、`data-model.md`の`実行条件.入力サイズ`、`実行条件.信頼度のしきい値`、`実行条件.重なり(IoU)のしきい値`の既定値を明示して渡し、それぞれの意味をコメントに書く
+- [X] T010 [US1] `detect.py`に、検出結果を描いた画像を`outputs/<名前>_detected.png`に保存し、`contracts/cli.md`の「画面の表示」にある項目を表示する処理を追加する
+- [X] T011 [US1] `detect.py`に`uv run ruff check`と`uv run ruff format`を実行し、指摘を解消する。`quickstart.md`のUS1の手順を実行し、期待する結果と比べる
+- [X] T012 [US1] `README.md`に、画像を検出する実行方法と出力ファイルの説明を追加する
+- [X] T013 [US1] 【利用者】コードの説明、実行方法、確認点の提示を受け、`detect.py`を読んで`quickstart.md`のUS1(理解の確認とエラーの確認を含む)を行う。確認後にコミットする
 
 **Checkpoint**: 画像での検出が単独で動き、利用者の確認が済んでいる
 
