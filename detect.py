@@ -1,6 +1,6 @@
 """画像1枚から物体を検出し、枠を描いた画像と、数値の結果(CSV)を保存する。
 
-使い方: uv run detect.py data/street.jpg
+使い方: uv run detect.py data/street.jpg [--conf 0.25] [--iou 0.5]
 """
 
 import argparse
@@ -26,6 +26,8 @@ OUTPUT_DIR = Path("outputs")
 # YOLO26sは640で学習されているため、同じ値を使う。
 IMAGE_SIZE = 640
 
+# 以下の2つは、しきい値の既定値。実行時に--confと--iouで変更できる。
+
 # 信頼度のしきい値。信頼度は「その物体である確からしさ」を0〜1で表した値で、
 # これより低い検出を捨てる。上げると誤検出が減り、見落としが増える。
 CONFIDENCE_THRESHOLD = 0.25
@@ -37,8 +39,34 @@ IOU_THRESHOLD = 0.5
 
 # ----- 1. 入力の確認 -----
 
+
+def threshold(text):
+    """しきい値の引数を、0〜1の小数として読み取る。範囲外なら引数のエラーにする。"""
+    try:
+        value = float(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"数値を指定してください: {text}") from None
+    # 0 <= value <= 1 は、nan(数値でない値)の場合もFalseになるので、nanも除ける
+    if not 0 <= value <= 1:
+        raise argparse.ArgumentTypeError(f"0〜1の範囲で指定してください: {text}")
+    return value
+
+
 parser = argparse.ArgumentParser(description="画像1枚から物体を検出する")
 parser.add_argument("image", type=Path, help="処理する画像のパス(JPEGまたはPNG)")
+parser.add_argument(
+    "--conf",
+    type=threshold,
+    default=CONFIDENCE_THRESHOLD,
+    help=f"信頼度のしきい値(0〜1、既定値: {CONFIDENCE_THRESHOLD})",
+)
+parser.add_argument(
+    "--iou",
+    type=threshold,
+    default=IOU_THRESHOLD,
+    help=f"重なり(IoU)のしきい値(0〜1、既定値: {IOU_THRESHOLD})",
+)
+# 引数が正しくない場合、parse_argsは使い方とエラーを表示し、終了コード2で終了する
 args = parser.parse_args()
 
 # sys.exitに文字列を渡すと、標準エラー出力に表示し、終了コード1で終了する
@@ -71,8 +99,8 @@ model = YOLO(MODEL_PATH)
 result = model.predict(
     args.image,
     imgsz=IMAGE_SIZE,
-    conf=CONFIDENCE_THRESHOLD,
-    iou=IOU_THRESHOLD,
+    conf=args.conf,
+    iou=args.iou,
     device="cpu",
 )[0]
 
@@ -111,8 +139,8 @@ with csv_output_path.open("w", newline="", encoding="utf-8") as file:
 print()
 print(f"モデル: {MODEL_PATH}")
 print(f"入力サイズ: {IMAGE_SIZE}")
-print(f"信頼度のしきい値: {CONFIDENCE_THRESHOLD}")
-print(f"重なり(IoU)のしきい値: {IOU_THRESHOLD}")
+print(f"信頼度のしきい値: {args.conf}")
+print(f"重なり(IoU)のしきい値: {args.iou}")
 print(f"検出した物体の数: {len(result.boxes)}")
 print(f"画像の保存先: {image_output_path}")
 print(f"CSVの保存先: {csv_output_path}")

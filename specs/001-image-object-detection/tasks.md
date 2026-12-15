@@ -99,10 +99,10 @@ description: "画像1枚の物体検出のタスク一覧"
 
 ### Implementation for User Story 3
 
-- [ ] T018 [US3] `detect.py`に`--conf`と`--iou`の引数を追加し、検出に渡す。既定値と範囲は、`data-model.md`の`実行条件.信頼度のしきい値`と`実行条件.重なり(IoU)のしきい値`に従う。範囲外の値の場合は、指定できる範囲を表示し、検出を行わずに終了コード2で終了する
-- [ ] T019 [US3] `detect.py`に`uv run ruff check`と`uv run ruff format`を実行し、指摘を解消する。`quickstart.md`のUS3の手順を実行し、検出数を期待する結果と比べる
-- [ ] T020 [US3] `README.md`に、`--conf`と`--iou`の使い方と既定値を追加する
-- [ ] T021 [US3] 【利用者】US2からの変更点の説明、実行方法、確認点の提示を受け、`detect.py`の変更を読んで`quickstart.md`のUS3(理解の確認を含む)を行う。確認後にコミットする
+- [X] T018 [US3] `detect.py`に`--conf`と`--iou`の引数を追加し、検出に渡す。既定値と範囲は、`data-model.md`の`実行条件.信頼度のしきい値`と`実行条件.重なり(IoU)のしきい値`に従う。範囲外の値の場合は、指定できる範囲を表示し、検出を行わずに終了コード2で終了する
+- [X] T019 [US3] `detect.py`に`uv run ruff check`と`uv run ruff format`を実行し、指摘を解消する。`quickstart.md`のUS3の手順を実行し、検出数を期待する結果と比べる
+- [X] T020 [US3] `README.md`に、`--conf`と`--iou`の使い方と既定値を追加する
+- [X] T021 [US3] 【利用者】US2からの変更点の説明、実行方法、確認点の提示を受け、`detect.py`の変更を読んで`quickstart.md`のUS3(理解の確認を含む)を行う。確認後にコミットする
 
 **Checkpoint**: すべてのストーリーが動き、利用者の確認が済んでいる
 
