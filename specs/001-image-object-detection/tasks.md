@@ -82,10 +82,10 @@ description: "画像1枚の物体検出のタスク一覧"
 
 ### Implementation for User Story 2
 
-- [ ] T014 [US2] `detect.py`に、検出結果を`outputs/<名前>_detections.csv`に保存する処理を追加する。列は`data-model.md`の`検出結果.class_id`、`検出結果.class_name`、`検出結果.confidence`、`検出結果.x_min`、`検出結果.y_min`、`検出結果.x_max`、`検出結果.y_max`とし、並び順、桁数、0件の場合の扱いは`contracts/cli.md`の「CSVファイル」に従う
-- [ ] T015 [US2] `detect.py`に`uv run ruff check`と`uv run ruff format`を実行し、指摘を解消する。`quickstart.md`のUS2の手順を実行し、2回の実行でCSVの内容が一致することも確認する
-- [ ] T016 [US2] `README.md`に、CSVファイルの列の説明を追加する
-- [ ] T017 [US2] 【利用者】US1からの変更点の説明、実行方法、確認点の提示を受け、`detect.py`の変更を読んで`quickstart.md`のUS2(理解の確認を含む)を行う。確認後にコミットする
+- [X] T014 [US2] `detect.py`に、検出結果を`outputs/<名前>_detections.csv`に保存する処理を追加する。列は`data-model.md`の`検出結果.class_id`、`検出結果.class_name`、`検出結果.confidence`、`検出結果.x_min`、`検出結果.y_min`、`検出結果.x_max`、`検出結果.y_max`とし、並び順、桁数、0件の場合の扱いは`contracts/cli.md`の「CSVファイル」に従う
+- [X] T015 [US2] `detect.py`に`uv run ruff check`と`uv run ruff format`を実行し、指摘を解消する。`quickstart.md`のUS2の手順を実行し、2回の実行でCSVの内容が一致することも確認する
+- [X] T016 [US2] `README.md`に、CSVファイルの列の説明を追加する
+- [X] T017 [US2] 【利用者】US1からの変更点の説明、実行方法、確認点の提示を受け、`detect.py`の変更を読んで`quickstart.md`のUS2(理解の確認を含む)を行う。確認後にコミットする
 
 **Checkpoint**: 画像と数値の両方で結果が残り、利用者の確認が済んでいる
 

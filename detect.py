@@ -1,9 +1,10 @@
-"""画像1枚から物体を検出し、枠を描いた画像を保存する。
+"""画像1枚から物体を検出し、枠を描いた画像と、数値の結果(CSV)を保存する。
 
 使い方: uv run detect.py data/street.jpg
 """
 
 import argparse
+import csv
 import os
 import sys
 from pathlib import Path
@@ -81,6 +82,32 @@ OUTPUT_DIR.mkdir(exist_ok=True)
 image_output_path = OUTPUT_DIR / f"{args.image.stem}_detected.png"
 result.save(image_output_path)
 
+# 検出結果を、物体ごとに1行のCSVで保存する。
+# 座標は元画像の左上を原点とするピクセル単位で、(x_min, y_min)が枠の左上、(x_max, y_max)が右下。
+csv_output_path = OUTPUT_DIR / f"{args.image.stem}_detections.csv"
+boxes = result.boxes
+# 信頼度の高い順に並べる(argsortは昇順なので、flipで逆にする)
+order = boxes.conf.argsort().flip(0)
+with csv_output_path.open("w", newline="", encoding="utf-8") as file:
+    writer = csv.writer(file)
+    writer.writerow(
+        ["class_id", "class_name", "confidence", "x_min", "y_min", "x_max", "y_max"]
+    )
+    for i in order.tolist():
+        class_id = int(boxes.cls[i])
+        x_min, y_min, x_max, y_max = boxes.xyxy[i].tolist()
+        writer.writerow(
+            [
+                class_id,
+                result.names[class_id],  # クラス番号に対応する名前(例: 2 → car)
+                f"{float(boxes.conf[i]):.4f}",
+                f"{x_min:.1f}",
+                f"{y_min:.1f}",
+                f"{x_max:.1f}",
+                f"{y_max:.1f}",
+            ]
+        )
+
 print()
 print(f"モデル: {MODEL_PATH}")
 print(f"入力サイズ: {IMAGE_SIZE}")
@@ -88,3 +115,4 @@ print(f"信頼度のしきい値: {CONFIDENCE_THRESHOLD}")
 print(f"重なり(IoU)のしきい値: {IOU_THRESHOLD}")
 print(f"検出した物体の数: {len(result.boxes)}")
 print(f"画像の保存先: {image_output_path}")
+print(f"CSVの保存先: {csv_output_path}")
