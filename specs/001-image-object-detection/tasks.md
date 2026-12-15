@@ -112,11 +112,11 @@ description: "画像1枚の物体検出のタスク一覧"
 
 **Purpose**: 例外時の動作を確かめ、今後の構成を判断する
 
-- [ ] T022 `data/street.jpg`を加工して、白黒、透過PNG、撮影時の向きの情報を持つ縦向き、壊れたJPEGの4枚を`data/`に作る。加工は1回限りのコマンドで行い、そのコマンドを`specs/001-image-object-detection/quickstart.md`の「例外の確認」に追加する
-- [ ] T023 `specs/001-image-object-detection/quickstart.md`の「例外の確認」をすべて実行し、期待と異なる動作があれば`detect.py`を直す。エラーの場合に、`outputs/`に結果のファイルが作られないことも確認する
-- [ ] T024 リポジトリを一時フォルダにクローンし、`README.md`の手順だけで検出結果を得られることと、処理が30秒以内に終わることを確認する
-- [ ] T025 `uv run ruff check`と`uv run ruff format --check`が成功し、データ、モデル、出力がgitの管理対象に含まれていないことを確認する
-- [ ] T026 【利用者】T022〜T025の結果を確認し、`detect.py`を関数に分割するかを`plan.md`の「見直し」に沿って判断する。分割する場合は、自動テストを含むタスクをこのファイルに追加する。確認後にコミットする
+- [X] T022 `data/street.jpg`を加工して、白黒、透過PNG、撮影時の向きの情報を持つ縦向き、壊れたJPEGの4枚を`data/`に作る。加工は1回限りのコマンドで行い、そのコマンドを`specs/001-image-object-detection/quickstart.md`の「例外の確認」に追加する
+- [X] T023 `specs/001-image-object-detection/quickstart.md`の「例外の確認」をすべて実行し、期待と異なる動作があれば`detect.py`を直す。エラーの場合に、`outputs/`に結果のファイルが作られないことも確認する
+- [X] T024 リポジトリを一時フォルダにクローンし、`README.md`の手順だけで検出結果を得られることと、処理が30秒以内に終わることを確認する
+- [X] T025 `uv run ruff check`と`uv run ruff format --check`が成功し、データ、モデル、出力がgitの管理対象に含まれていないことを確認する
+- [X] T026 【利用者】T022〜T025の結果を確認し、`detect.py`を関数に分割するかを`plan.md`の「見直し」に沿って判断する。分割する場合は、自動テストを含むタスクをこのファイルに追加する。確認後にコミットする
 
 ---
 

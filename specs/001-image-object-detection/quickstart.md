@@ -88,13 +88,54 @@ uv run detect.py data/street.jpg --iou 0.9
 
 ## 例外の確認(US3の完了後)
 
-| 確認すること | 期待する結果 |
-|---|---|
-| `--conf 1`を指定する | 検出は0件になる。画像は枠なし、CSVは見出し行だけで保存される |
-| `--conf 1.5`を指定する | 指定できる範囲が表示され、終了コードが2になる |
-| `README.md`を画像として指定する | 対応していない形式であることが表示され、終了コードが1になる |
-| 壊れたJPEGを指定する | 読み込めないことが表示され、終了コードが1になる |
-| 白黒の画像、透過PNG、スマートフォンの縦向き写真を指定する | 正しい向きで処理され、枠の位置が合う |
+### 確認用の画像を作る
+
+`data/street.jpg`を加工して、4枚の画像を`data/`に作る。1回だけ実行すればよい。
+
+```bash
+uv run python - <<'EOF'
+from PIL import Image
+
+image = Image.open("data/street.jpg")
+
+# 白黒(色の情報が1つだけの画像)
+image.convert("L").save("data/street_gray.png")
+
+# 透過情報つき(RGBに透明度を加えた画像)。左端の帯を透明にする
+rgba = image.convert("RGBA")
+rgba.paste((0, 0, 0, 0), (0, 0, 300, image.height))
+rgba.save("data/street_rgba.png")
+
+# スマートフォンの縦向き写真と同じ状態。画素は横倒しで保存し、
+# 撮影時の向きの情報(Orientation=6: 時計回りに90度回して表示する)を付ける
+exif = Image.Exif()
+exif[0x0112] = 6
+image.transpose(Image.Transpose.ROTATE_90).save(
+    "data/street_rotated.jpg", exif=exif, quality=95
+)
+
+# 壊れた画像(JPEGの先頭10万バイトだけを書き出す)
+with open("data/street.jpg", "rb") as source:
+    data = source.read(100_000)
+with open("data/street_broken.jpg", "wb") as broken:
+    broken.write(data)
+EOF
+```
+
+### 確認する
+
+| 確認すること | コマンド | 期待する結果 |
+|---|---|---|
+| 検出が0件 | `uv run detect.py data/street.jpg --conf 1` | 0件になる。画像は枠なし、CSVは見出し行だけで保存される |
+| しきい値が範囲外 | `uv run detect.py data/street.jpg --conf 1.5` | 指定できる範囲が表示され、終了コードが2になる |
+| 画像でないファイル | `uv run detect.py README.md` | 対応していない形式であることが表示され、終了コードが1になる |
+| 壊れた画像 | `uv run detect.py data/street_broken.jpg` | 読み込めないことが表示され、終了コードが1になる |
+| 白黒 | `uv run detect.py data/street_gray.png` | 6件(消火栓1、車5)。色の情報がないため、元の画像より少ない |
+| 透過情報つき | `uv run detect.py data/street_rgba.png` | 8件。透明な部分は黒く表示される |
+| 縦向き写真の状態 | `uv run detect.py data/street_rotated.jpg` | 7件。出力画像は3000×2021の正しい向きで、枠の位置が物体と合う |
+
+- エラーの場合は、`outputs/`に結果のファイルが作られない。
+- 確認が終わったら、`uv run detect.py data/street.jpg`を実行して、既定値の結果に戻しておく。
 
 ## 実装を変更したとき
 
