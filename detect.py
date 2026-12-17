@@ -107,12 +107,18 @@ result = model.predict(
 # ----- 3. 結果の出力 -----
 
 OUTPUT_DIR.mkdir(exist_ok=True)
-image_output_path = OUTPUT_DIR / f"{args.image.stem}_detected.png"
+
+# しきい値を変えた結果を上書きしないよう、ファイル名に使用したしきい値を含める(例: street_conf0.25_iou0.5)。
+# argparseで小数にしてから文字列に戻すので、0.250と0.25のように書き方だけが違う値は同じ名前になる。
+# 同じ画像を同じしきい値で再実行した場合は、以前の結果を上書きする。
+output_name = f"{args.image.stem}_conf{args.conf}_iou{args.iou}"
+
+image_output_path = OUTPUT_DIR / f"{output_name}_detected.png"
 result.save(image_output_path)
 
 # 検出結果を、物体ごとに1行のCSVで保存する。
 # 座標は元画像の左上を原点とするピクセル単位で、(x_min, y_min)が枠の左上、(x_max, y_max)が右下。
-csv_output_path = OUTPUT_DIR / f"{args.image.stem}_detections.csv"
+csv_output_path = OUTPUT_DIR / f"{output_name}_detections.csv"
 boxes = result.boxes
 # 信頼度の高い順に並べる(argsortは昇順なので、flipで逆にする)
 order = boxes.conf.argsort().flip(0)

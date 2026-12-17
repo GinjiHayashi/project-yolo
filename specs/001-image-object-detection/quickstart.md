@@ -42,7 +42,7 @@ uv run detect.py data/street.jpg
 
 - 消火栓1、車6、一時停止の標識1の、計8件が検出される。ライブラリの版や計算環境によって、件数が
   わずかに変わることがある。
-- `outputs/street_detected.png`は、元画像と同じ3000×2021である。
+- `outputs/street_conf0.25_iou0.5_detected.png`は、元画像と同じ3000×2021である。
 - 手前の車と消火栓が、枠で正しく囲まれている。奥の車は小さく、文字が重なって読みにくい。
 
 **理解の確認**: 「一時停止の標識」とされたものは、実際には何か。信頼度は、ほかの物体と比べてどうか。
@@ -53,7 +53,7 @@ uv run detect.py data/street.jpg
 
 ```bash
 uv run detect.py data/street.jpg
-cat outputs/street_detections.csv
+cat outputs/street_conf0.25_iou0.5_detections.csv
 ```
 
 **期待する結果**
@@ -72,7 +72,8 @@ uv run detect.py data/street.jpg --iou 0.1
 uv run detect.py data/street.jpg --iou 0.9
 ```
 
-結果のファイルは毎回上書きされる。画像を見比べる場合は、実行するたびに別の名前でコピーしておく。
+結果のファイルは、しきい値ごとに別の名前で保存される(例: `--conf 0.5`では
+`outputs/street_conf0.5_iou0.5_detected.png`)。
 
 **期待する結果**
 
@@ -135,7 +136,6 @@ EOF
 | 縦向き写真の状態 | `uv run detect.py data/street_rotated.jpg` | 7件。出力画像は3000×2021の正しい向きで、枠の位置が物体と合う |
 
 - エラーの場合は、`outputs/`に結果のファイルが作られない。
-- 確認が終わったら、`uv run detect.py data/street.jpg`を実行して、既定値の結果に戻しておく。
 
 ## 実装を変更したとき
 

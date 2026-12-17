@@ -120,12 +120,23 @@ description: "画像1枚の物体検出のタスク一覧"
 
 ---
 
+## Phase 7: 出力名の変更
+
+**Purpose**: しきい値を変えた結果を上書きせず、見比べられるようにする(FR-013)
+
+- [X] T027 `detect.py`で、結果のファイル名を`contracts/cli.md`の「出力ファイル」に従って`<名前>_conf<CONF>_iou<IOU>_detected.png`と`<名前>_conf<CONF>_iou<IOU>_detections.csv`にする。名前の決め方をコメントに書く
+- [X] T028 `detect.py`に`uv run ruff check`と`uv run ruff format`を実行し、指摘を解消する。`quickstart.md`のUS3の手順を実行し、しきい値ごとに別のファイルが残ること、`--conf 0.250`が`--conf 0.25`と同じファイルを上書きすること、既定値の結果のCSVが変更前と一致することを確認する
+- [X] T029 `README.md`の出力ファイルの説明を新しい名前に直す
+- [X] T030 【利用者】変更点の説明、実行方法、確認点の提示を受け、`detect.py`の変更を読んで確認する。確認後にコミットする
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies
 
 ```text
-Phase 1 → Phase 2 → US1 → US2 → US3 → Phase 6
+Phase 1 → Phase 2 → US1 → US2 → US3 → Phase 6 → Phase 7
 ```
 
 - 各フェーズは、前のフェーズの【利用者】のタスクが終わってから始める。
