@@ -1,50 +1,157 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# project-yolo Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. シンプルさと学習優先
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+- 実装は、現在のspecの要件を満たす最小の構成から始めなければならない(MUST)。
+- 将来の利用だけを想定した抽象化、設定項目、依存ライブラリを追加してはならない(MUST NOT)。
+- 既製のライブラリで要件を満たせる処理は、自作せずにライブラリを使わなければならない(MUST)。
+  自作する場合は、その理由をplanに記録する。
+- 画像の入力、物体の検出、結果の出力は、コード上で区別して追えるようにしなければならない(MUST)。
+  スクリプトの段階では、コメントによる区切りでよい。
+- 物体検出に固有の処理や値(信頼度のしきい値、IoU、枠の座標など)には、その意味か、そうする
+  理由をコメントまたはドキュメントで説明しなければならない(MUST)。
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+**理由**: このリポジトリの目的は、YOLOによる物体認識を練習し、仕組みを理解することである。
+複雑な構成は、その理解を妨げる。
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### II. 再現性
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+- Pythonのバージョンと依存ライブラリのバージョンを固定し、`pyproject.toml`と`uv.lock`を
+  コミットしなければならない(MUST)。
+- 使用するモデルの重みは、名前、バージョン、入手元で特定できなければならない(MUST)。
+- 結果に影響するパラメータ(信頼度のしきい値、IoUのしきい値、入力サイズなど)は、引数または
+  設定で明示し、実行結果から確認できるようにしなければならない(MUST)。
+- 乱数を使う処理では、シードを固定し、その値を記録しなければならない(MUST)。
+- 学習では、元にしたモデル、使用したデータ(画像とラベルの一覧)、学習の設定(エポック数、入力
+  サイズなど)、検証用データでの評価指標(mAPなど)を記録しなければならない(MUST)。
+- 学習の成否は、検証用データでの評価指標で判断しなければならない(MUST)。学習用と検証用に、
+  同じ画像を含めてはならない(MUST NOT)。
+- セットアップから実行までの手順をREADMEに記載し、新しくクローンした環境でもその手順だけで
+  実行できなければならない(MUST)。
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+**理由**: 条件が記録されていなければ、結果が変わったときに原因を特定できず、練習で得た知見を
+後から確かめられない。
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### III. データ・成果物の管理
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+- データセット、モデルの重み、推論結果などの生成物をgitにコミットしてはならない(MUST NOT)。
+  これらの保存先は`.gitignore`で除外しなければならない(MUST)。
+- 例外として、テストに必要な少数の小さな画像は、再配布が許可されている場合に限りコミット
+  してよい(MAY)。
+- 使用するデータセットと重みについて、出典、ライセンス、取得手順をドキュメントに記録しなければ
+  ならない(MUST)。
+- ライセンスを確認できないデータや重みを使用してはならない(MUST NOT)。
+- 学習用の画像は、画像ごとに取得元のURL、作者、ライセンスを一覧に記録し、その一覧から画像を取得
+  し直せるようにしなければならない(MUST)。
+- 学習用の画像は、パブリックドメインまたはCC0のものを使うことを推奨する(SHOULD)。それ以外を
+  使う場合は、作者名の表示など、ライセンスの条件を満たす方法を記録しなければならない(MUST)。
+- 人物が主な被写体の画像は、学習用に使わないことを推奨する(SHOULD)。
+- 人が作成したアノテーション(正解の枠などのラベル)と、学習用の画像の一覧は、テキスト形式で
+  コミットしなければならない(MUST)。画像そのものはコミットしない。
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+**理由**: 大きなバイナリは履歴に残り続け、リポジトリを肥大化させる。また、出典とライセンスが
+不明なデータは、後から公開や再利用の可否を判断できない。アノテーションは人の手間がかかった
+成果物で、失うと作り直しに時間がかかる。小さなテキストなので、画像とは分けて管理する。
+
+### IV. ロジックのテスト
+
+- 自作したロジックのうち、入力に対して出力が一意に決まるもの(引数の検証、結果の整形など)は、
+  関数に分割する時点で自動テストを用意しなければならない(MUST)。ライブラリ内部の処理は対象と
+  しない。
+- 関数に分割する前のスクリプトは、原則Vに従い、人間が実行して検証する。自動テストは必須と
+  しない。
+- モデルの推論と学習は、少量のデータで最後まで実行できることを確認しなければならない(MUST)。
+  検出結果の完全一致を検証する必要はない。
+- 自動テストは、GPUのない環境で実行できなければならない(MUST)。
+- テストを先に書くことは推奨する(SHOULD)が、必須とはしない。
+
+**理由**: 結果の整形などの誤りは、エラーにならず、記録した数値のずれとして現れるため見つけにくい。
+一方、モデルの出力を厳密に検証しても、練習用途では維持の手間に見合わない。
+
+### V. 段階的な実装と検証
+
+**実装の単位**
+
+- 実装の範囲は、人間が一度に理解し、検証できる大きさに区切らなければならない(MUST)。
+- 検出と画像の保存、数値の記録、しきい値の変更、学習などの機能ごとに実装しなければならない
+  (MUST)。複数の機能を、一度にまとめて実装してはならない(MUST NOT)。
+- 前処理から後処理までをライブラリの1回の呼び出しで行う場合は、その呼び出しを1つの機能として
+  扱ってよい(MAY)。
+- 各機能は、単独で実行でき、人間が結果を確認できる状態で完成としなければならない(MUST)。
+- 機能を実装するたびに、実行方法と確認すべき点を人間に示さなければならない(MUST)。人間が検証を
+  終えるまで、次の機能の実装に進んではならない(MUST NOT)。
+
+**リファクタリングの段階**
+
+1. 最初は、スクリプトファイルで最低限の実装を行う。この段階では、関数への分割やモジュール化を
+   必須としない。
+2. 処理の重複が生じた場合や、スクリプト全体の流れを追いにくくなった場合に、関数へ分割する。
+3. 関数が増え、1つのファイルで役割を把握しにくくなった場合に、モジュールへ分割する。
+
+- 段階を飛ばして、最初から関数やモジュールに分割した構成を作ってはならない(MUST NOT)。
+- リファクタリングは機能の追加と分けて行い、前後で実行結果が変わらないことを確認しなければ
+  ならない(MUST)。
+
+**理由**: 一度に多くを実装すると、動作しても仕組みを理解できず、問題の箇所も特定しにくい。
+小さく動かして確かめ、必要になってから構造を整えることで、理解を保ちながら進められる。
+
+## 範囲と技術的制約
+
+**範囲**
+
+- 第1段階(必須): 学習済みモデルを使った物体検出の推論機能を実装する。
+- 第2段階(任意): 独自データを使い、学習済みモデルが対応していない新しいクラスを検出できるように
+  する。
+  - 学習用データの作成、学習、学習したモデルでの検出は、それぞれ独立したspecとして順に進め
+    なければならない(MUST)。1つのspecが完了し、人間が検証してから次のspecに着手する。
+  - まずは新しいクラスだけを検出するモデルを作る。既存のクラスと合わせて検出することは、
+    その後の任意の課題とし、着手する場合は独立したspecとする。
+  - 少ない枚数で学習と評価を一通り行い、結果を見てから画像やクラスを増やす。
+- 第1段階のspecや実装に、学習のための機能や依存を含めてはならない(MUST NOT)。
+
+**技術的制約**
+
+- 実装言語はPythonとし、環境と依存の管理にはuvを使わなければならない(MUST)。
+- リンターとフォーマッターにはruffを使わなければならない(MUST)。
+- 学習を含むすべての機能は、CPUだけで実行できなければならない(MUST)。
+- GPU対応は要件に含めない。追加する場合も、CPUでの実行を維持しなければならない(MUST)。
+- 学習は、CPUで現実的な時間に終わる規模(画像の枚数、モデルの大きさ、エポック数)にしなければ
+  ならない(MUST)。目安となる時間は、各specで決める。
+- YOLOの実装ライブラリとモデルはこの憲章では固定せず、planで選定理由とライセンスを記録して
+  決定しなければならない(MUST)。
+
+## 開発ワークフロー
+
+- 機能の追加は、spec、plan、tasks、実装の順に進めなければならない(MUST)。誤字の修正や
+  ドキュメントのみの変更は、この手順を省略してよい(MAY)。
+- tasksは、原則Vに従って機能ごとに区切り、各区切りに人間による検証を含めなければならない
+  (MUST)。
+- コードを実装または変更した後は、必ず`uv run ruff check`によるリントと`uv run ruff format`に
+  よるフォーマットを実行しなければならない(MUST)。リントの指摘を解消してから、人間に検証を
+  依頼する。
+- planでは、Constitution Checkとして各原則への適合を確認しなければならない(MUST)。
+- 原則から外れる場合は、その理由と、より単純な代替案を採用しない理由をplanに記録しなければ
+  ならない(MUST)。
+- 変更は作業ブランチで行い、`main`へのマージ前に次の項目を確認しなければならない(MUST)。
+  - `uv run ruff check`と`uv run ruff format --check`が成功している。
+  - 自動テストがある場合は、すべて成功している。
+  - CPU環境で、対象の機能を実際に実行できる。
+  - データセット、重み、生成物が差分に含まれていない。
+  - 手順やパラメータの変更がREADMEに反映されている。
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+- この憲章は、本リポジトリの他の開発方針に優先する。矛盾がある場合は憲章に従う。
+- **改定手順**: 改定は、変更内容と理由を示した上で、リポジトリの所有者の承認を得なければ
+  ならない(MUST)。既存のコードやspecに影響する場合は、対応方針も示さなければならない(MUST)。
+- **バージョン管理**: セマンティックバージョニングに従う。
+  - MAJOR: 原則の削除、または互換性のない再定義。
+  - MINOR: 原則やセクションの追加、または実質的な拡張。
+  - PATCH: 意味を変えない表現の修正や明確化。
+- **適合確認**: planの作成時と`main`へのマージ前に、憲章への適合を確認しなければならない
+  (MUST)。既存のクラスと合わせて検出する課題に着手する前には、憲章の改定が必要かどうかを見直さ
+  なければならない(MUST)。
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.2.0 | **Ratified**: 2026-12-14 | **Last Amended**: 2026-12-15
