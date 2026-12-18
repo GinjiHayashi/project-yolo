@@ -65,12 +65,12 @@ description: "画像ごとの保存先フォルダとHEIC形式への対応の�
 
 ### Implementation for User Story 2
 
-- [ ] T006 [US2] `pyproject.toml`の`dependencies`に`pi-heif`を、用途のコメント付きで追加し、`uv sync`で`uv.lock`を更新する。導入された版が1.4.0であることを確認する(版が異なる場合は`research.md`の事前検証をやり直す)
-- [ ] T007 [US2] `detect.py`の「1. 入力の確認」で、本来のPillowの`Image.open`で読み込みを確認する前に`pi_heif.register_heif_opener()`を呼ぶ。自動インストールを止めているため自分で登録する理由を、`research.md`の1に沿ってコメントに書く
-- [ ] T008 [US2] `detect.py`の対応する拡張子を`data-model.md`の`入力画像.形式`に合わせて`.heic`を加え(`.heif`は加えない)、`contracts/cli.md`の「実行形式」に従って`--help`と対応していない形式のエラーメッセージにHEICを含める
-- [ ] T009 [US2] `detect.py`に`uv run ruff check`と`uv run ruff format`を実行し、指摘を解消する。`research.md`の末尾の方法で見本のHEICを一時フォルダに作り、検出結果が8件で`data/street.jpg`と一致することと、`quickstart.md`のUS2の「エラーの確認」を実行して期待どおりであることを確認する
-- [ ] T010 [US2] `README.md`の「使い方」で対応形式にHEICを加え、「出典とライセンス」の表に`pi-heif` 1.4.0(ソースはBSD-3-Clause、バイナリは同梱ライブラリによりLGPLv3)を`research.md`の1に沿って追加する
-- [ ] T011 [US2] 【利用者】変更点の説明、実行方法、確認点の提示を受け、`detect.py`と`pyproject.toml`の変更を読んで、自分のiPhoneの写真で`quickstart.md`のUS2(JPEGとの比較、理解の確認を含む)を行う。写真がコミットに含まれないことを確かめてからコミットする
+- [X] T006 [US2] `pyproject.toml`の`dependencies`に`pi-heif`を、用途のコメント付きで追加し、`uv sync`で`uv.lock`を更新する。導入された版が1.4.0であることを確認する(版が異なる場合は`research.md`の事前検証をやり直す)
+- [X] T007 [US2] `detect.py`の「1. 入力の確認」で、本来のPillowの`Image.open`で読み込みを確認する前に`pi_heif.register_heif_opener()`を呼ぶ。自動インストールを止めているため自分で登録する理由を、`research.md`の1に沿ってコメントに書く
+- [X] T008 [US2] `detect.py`の対応する拡張子を`data-model.md`の`入力画像.形式`に合わせて`.heic`を加え(`.heif`は加えない)、`contracts/cli.md`の「実行形式」に従って`--help`と対応していない形式のエラーメッセージにHEICを含める
+- [X] T009 [US2] `detect.py`に`uv run ruff check`と`uv run ruff format`を実行し、指摘を解消する。`research.md`の末尾の方法で見本のHEICを一時フォルダに作り、検出結果が8件で`data/street.jpg`と一致することと、`quickstart.md`のUS2の「エラーの確認」を実行して期待どおりであることを確認する
+- [X] T010 [US2] `README.md`の「使い方」で対応形式にHEICを加え、「出典とライセンス」の表に`pi-heif` 1.4.0(ソースはBSD-3-Clause、バイナリは同梱ライブラリによりLGPLv3)を`research.md`の1に沿って追加する
+- [X] T011 [US2] 【利用者】変更点の説明、実行方法、確認点の提示を受け、`detect.py`と`pyproject.toml`の変更を読んで、自分のiPhoneの写真で`quickstart.md`のUS2(JPEGとの比較、理解の確認を含む)を行う。写真がコミットに含まれないことを確かめてからコミットする
 
 **Checkpoint**: HEICの写真で検出でき、利用者の確認が済んでいる
 

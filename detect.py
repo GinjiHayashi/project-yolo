@@ -13,6 +13,8 @@ from pathlib import Path
 # uv.lockで固定した環境が変わらないよう、読み込む前に無効にする。
 os.environ["YOLO_AUTOINSTALL"] = "false"
 
+from pi_heif import register_heif_opener
+
 # ultralyticsはPillowのImage.openを独自の関数に置き換えるため、先に本来の関数を取り込んでおく
 from PIL.Image import open as open_image
 from ultralytics import YOLO
@@ -53,7 +55,7 @@ def threshold(text):
 
 
 parser = argparse.ArgumentParser(description="画像1枚から物体を検出する")
-parser.add_argument("image", type=Path, help="処理する画像のパス(JPEGまたはPNG)")
+parser.add_argument("image", type=Path, help="処理する画像のパス(JPEG、PNG、HEIC)")
 parser.add_argument(
     "--conf",
     type=threshold,
@@ -73,8 +75,15 @@ args = parser.parse_args()
 if not args.image.is_file():
     sys.exit(f"エラー: 画像が見つかりません: {args.image}")
 
-if args.image.suffix.lower() not in {".jpg", ".jpeg", ".png"}:
-    sys.exit(f"エラー: 対応していない形式です(JPEGとPNGのみ): {args.image}")
+# HEICはiPhoneの写真の形式。同じ形式の別の拡張子.heifは、使う予定がないため受け付けない
+if args.image.suffix.lower() not in {".jpg", ".jpeg", ".png", ".heic"}:
+    sys.exit(f"エラー: 対応していない形式です(JPEG、PNG、HEICのみ): {args.image}")
+
+# PillowはそのままではHEICを読めない。ultralyticsは必要になった時点でpi-heifを自動で導入して
+# 登録するが、自動での導入は上で無効にしているため、導入済みのpi-heifをここで登録する。
+# 登録はPillow全体に効くので、下の確認でも、ultralyticsの検出でもHEICを読めるようになる。
+# 撮影時の向きの情報は、読み込むときに反映される(JPEGと同じく、正しい向きの画像が基準になる)。
+register_heif_opener()
 
 # 壊れた画像は、検出の途中で原因のわかりにくいエラーになるため、先に読み込んで確かめる
 try:
