@@ -106,19 +106,28 @@ result = model.predict(
 
 # ----- 3. 結果の出力 -----
 
-OUTPUT_DIR.mkdir(exist_ok=True)
+# 画像ごとに結果を見比べやすいよう、入力画像の名前(拡張子を除く)のフォルダにまとめて保存する
+# (例: outputs/street/)。拡張子だけが違う画像(street.jpgとstreet.heicなど)は、同じフォルダになる。
+# エラーで終了した場合に空のフォルダが残らないよう、検出が終わったこの時点で作る。
+image_output_dir = OUTPUT_DIR / args.image.stem
+try:
+    image_output_dir.mkdir(parents=True, exist_ok=True)
+except OSError as error:
+    # 同じ名前のファイルが既にある場合など
+    sys.exit(f"エラー: 結果のフォルダを作れません: {image_output_dir}({error})")
 
 # しきい値を変えた結果を上書きしないよう、ファイル名に使用したしきい値を含める(例: street_conf0.25_iou0.5)。
+# ファイル名にも画像名を含め、フォルダの外に取り出しても、どの画像の結果かわかるようにする。
 # argparseで小数にしてから文字列に戻すので、0.250と0.25のように書き方だけが違う値は同じ名前になる。
 # 同じ画像を同じしきい値で再実行した場合は、以前の結果を上書きする。
 output_name = f"{args.image.stem}_conf{args.conf}_iou{args.iou}"
 
-image_output_path = OUTPUT_DIR / f"{output_name}_detected.png"
+image_output_path = image_output_dir / f"{output_name}_detected.png"
 result.save(image_output_path)
 
 # 検出結果を、物体ごとに1行のCSVで保存する。
 # 座標は元画像の左上を原点とするピクセル単位で、(x_min, y_min)が枠の左上、(x_max, y_max)が右下。
-csv_output_path = OUTPUT_DIR / f"{output_name}_detections.csv"
+csv_output_path = image_output_dir / f"{output_name}_detections.csv"
 boxes = result.boxes
 # 信頼度の高い順に並べる(argsortは昇順なので、flipで逆にする)
 order = boxes.conf.argsort().flip(0)

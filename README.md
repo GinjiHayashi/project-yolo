@@ -63,16 +63,28 @@ SUMS
 uv run detect.py data/street.jpg
 ```
 
-`outputs/`に、次の2つのファイルが保存される。
+`outputs/street/`に、次の2つのファイルが保存される。
 
 | ファイル | 内容 |
 |---|---|
 | `street_conf0.25_iou0.5_detected.png` | 検出した物体の枠、クラス名、信頼度を描いた画像 |
 | `street_conf0.25_iou0.5_detections.csv` | 検出結果の数値。物体ごとに1行で、信頼度の高い順に並ぶ |
 
-ファイル名の`street`の部分は、入力ファイル名から拡張子を除いたものになる。`conf`と`iou`の後ろには、
-使用したしきい値(後述)が入る。しきい値を変えて実行すると別のファイルとして保存されるので、結果を
-見比べられる。同じ画像と同じしきい値で実行した場合は、以前のファイルを上書きする。
+フォルダ名とファイル名の`street`の部分は、入力ファイル名から拡張子を除いたものになる。結果は画像ごとの
+フォルダにまとまる。`conf`と`iou`の後ろには、使用したしきい値(後述)が入る。しきい値を変えて実行すると
+同じフォルダに別のファイルとして保存されるので、結果を見比べられる。
+
+```text
+outputs/
+└── street/
+    ├── street_conf0.25_iou0.5_detected.png
+    ├── street_conf0.25_iou0.5_detections.csv
+    ├── street_conf0.5_iou0.5_detected.png
+    └── street_conf0.5_iou0.5_detections.csv
+```
+
+同じ画像と同じしきい値で実行した場合は、以前のファイルを上書きする。`street.jpg`と`street.png`のように
+拡張子だけが異なる画像も、同じファイルに上書きされる。
 
 CSVの列は次のとおり。物体が1つも検出されなかった場合は、見出し行だけになる。
 
@@ -127,5 +139,6 @@ uv run ruff check
 uv run ruff format
 ```
 
-仕様と計画は[specs/001-image-object-detection/](specs/001-image-object-detection/)、開発の原則は
-[憲章](.specify/memory/constitution.md)にある。
+仕様と計画は[specs/001-image-object-detection/](specs/001-image-object-detection/)にある。保存先の
+フォルダとHEIC形式への対応による変更点は、[specs/003-output-folder-heic/](specs/003-output-folder-heic/)に
+ある。開発の原則は[憲章](.specify/memory/constitution.md)にある。
