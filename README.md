@@ -57,22 +57,42 @@ SUMS
 
 ## 使い方
 
-リポジトリの直下で、画像のパス(JPEGまたはPNG)を指定して実行する。
+リポジトリの直下で、画像のパスを指定して実行する。対応する形式は、JPEG(`.jpg`、`.jpeg`)、PNG(`.png`)、
+HEIC(`.heic`)で、拡張子の大文字と小文字は区別しない。
 
 ```bash
 uv run detect.py data/street.jpg
 ```
 
-`outputs/`に、次の2つのファイルが保存される。
+iPhoneで撮影したHEIC形式の写真も、変換せずにそのまま指定できる。縦向きに撮影した写真は、正しい向きに
+直してから検出する。
+
+```bash
+uv run detect.py data/IMG_0001.HEIC
+```
+
+`outputs/street/`に、次の2つのファイルが保存される。
 
 | ファイル | 内容 |
 |---|---|
 | `street_conf0.25_iou0.5_detected.png` | 検出した物体の枠、クラス名、信頼度を描いた画像 |
 | `street_conf0.25_iou0.5_detections.csv` | 検出結果の数値。物体ごとに1行で、信頼度の高い順に並ぶ |
 
-ファイル名の`street`の部分は、入力ファイル名から拡張子を除いたものになる。`conf`と`iou`の後ろには、
-使用したしきい値(後述)が入る。しきい値を変えて実行すると別のファイルとして保存されるので、結果を
-見比べられる。同じ画像と同じしきい値で実行した場合は、以前のファイルを上書きする。
+フォルダ名とファイル名の`street`の部分は、入力ファイル名から拡張子を除いたものになる。結果は画像ごとの
+フォルダにまとまる。`conf`と`iou`の後ろには、使用したしきい値(後述)が入る。しきい値を変えて実行すると
+同じフォルダに別のファイルとして保存されるので、結果を見比べられる。
+
+```text
+outputs/
+└── street/
+    ├── street_conf0.25_iou0.5_detected.png
+    ├── street_conf0.25_iou0.5_detections.csv
+    ├── street_conf0.5_iou0.5_detected.png
+    └── street_conf0.5_iou0.5_detections.csv
+```
+
+同じ画像と同じしきい値で実行した場合は、以前のファイルを上書きする。拡張子だけが異なる画像
+(`street.jpg`と`street.heic`など)も、同じファイルに上書きされる。
 
 CSVの列は次のとおり。物体が1つも検出されなかった場合は、見出し行だけになる。
 
@@ -114,9 +134,11 @@ uv run detect.py data/street.jpg --iou 0.1
 | 動作確認用の画像 `data/street.jpg` | [Wikimedia Commons(NARA 556707)](https://commons.wikimedia.org/wiki/File:BUS_STRIKE_IN_WASHINGTON,_DISTRICT_OF_COLUMBIA,_DURING_MAY_1974,_RESULTED_IN_250,000_PEOPLE_HAVING_TO_FIND_ALTERNATE..._-_NARA_-_556707.jpg)、撮影: Jim Pickerell、所蔵: 米国国立公文書館 | パブリックドメイン |
 | 学習済みモデル YOLO26s `models/yolo26s.pt` | [Ultralytics assets v8.4.0](https://github.com/ultralytics/assets/releases/tag/v8.4.0) | AGPL-3.0 |
 | ライブラリ `ultralytics` 8.4.237 | [ultralytics/ultralytics](https://github.com/ultralytics/ultralytics) | AGPL-3.0 |
+| ライブラリ `pi-heif` 1.4.0(HEIC形式の読み込み) | [bigcat88/pillow_heif](https://github.com/bigcat88/pillow_heif) | ソースはBSD-3-Clause。配布されるバイナリは、同梱する`libheif`と`libde265`によりLGPLv3 |
 
 AGPL-3.0は、プログラムを配布したり、ネットワーク経由で提供したりする場合に、ソースコードの開示などを
-求める。公開、配布、商用利用をする場合は、その前に条件を確認する。
+求める。公開、配布、商用利用をする場合は、その前に条件を確認する。LGPLv3のライブラリを含めて配布する
+場合も、同じく条件を確認する。
 
 ## 開発
 
@@ -127,5 +149,6 @@ uv run ruff check
 uv run ruff format
 ```
 
-仕様と計画は[specs/001-image-object-detection/](specs/001-image-object-detection/)、開発の原則は
-[憲章](.specify/memory/constitution.md)にある。
+仕様と計画は[specs/001-image-object-detection/](specs/001-image-object-detection/)にある。保存先の
+フォルダとHEIC形式への対応による変更点は、[specs/003-output-folder-heic/](specs/003-output-folder-heic/)に
+ある。開発の原則は[憲章](.specify/memory/constitution.md)にある。

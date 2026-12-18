@@ -9,6 +9,7 @@ dependencies = [
     "torch",                # ultralyticsが使う計算ライブラリ
     "torchvision",          # 同上
     "pillow",               # 画像として読み込めるかの確認
+    "pi-heif",              # HEIC形式(iPhoneの写真など)の読み込み
 ]
 
 [dependency-groups]

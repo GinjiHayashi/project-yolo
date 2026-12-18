@@ -13,6 +13,8 @@ from pathlib import Path
 # uv.lockで固定した環境が変わらないよう、読み込む前に無効にする。
 os.environ["YOLO_AUTOINSTALL"] = "false"
 
+from pi_heif import register_heif_opener
+
 # ultralyticsはPillowのImage.openを独自の関数に置き換えるため、先に本来の関数を取り込んでおく
 from PIL.Image import open as open_image
 from ultralytics import YOLO
@@ -53,7 +55,7 @@ def threshold(text):
 
 
 parser = argparse.ArgumentParser(description="画像1枚から物体を検出する")
-parser.add_argument("image", type=Path, help="処理する画像のパス(JPEGまたはPNG)")
+parser.add_argument("image", type=Path, help="処理する画像のパス(JPEG、PNG、HEIC)")
 parser.add_argument(
     "--conf",
     type=threshold,
@@ -73,8 +75,15 @@ args = parser.parse_args()
 if not args.image.is_file():
     sys.exit(f"エラー: 画像が見つかりません: {args.image}")
 
-if args.image.suffix.lower() not in {".jpg", ".jpeg", ".png"}:
-    sys.exit(f"エラー: 対応していない形式です(JPEGとPNGのみ): {args.image}")
+# HEICはiPhoneの写真の形式。同じ形式の別の拡張子.heifは、使う予定がないため受け付けない
+if args.image.suffix.lower() not in {".jpg", ".jpeg", ".png", ".heic"}:
+    sys.exit(f"エラー: 対応していない形式です(JPEG、PNG、HEICのみ): {args.image}")
+
+# PillowはそのままではHEICを読めない。ultralyticsは必要になった時点でpi-heifを自動で導入して
+# 登録するが、自動での導入は上で無効にしているため、導入済みのpi-heifをここで登録する。
+# 登録はPillow全体に効くので、下の確認でも、ultralyticsの検出でもHEICを読めるようになる。
+# 撮影時の向きの情報は、読み込むときに反映される(JPEGと同じく、正しい向きの画像が基準になる)。
+register_heif_opener()
 
 # 壊れた画像は、検出の途中で原因のわかりにくいエラーになるため、先に読み込んで確かめる
 try:
@@ -106,19 +115,28 @@ result = model.predict(
 
 # ----- 3. 結果の出力 -----
 
-OUTPUT_DIR.mkdir(exist_ok=True)
+# 画像ごとに結果を見比べやすいよう、入力画像の名前(拡張子を除く)のフォルダにまとめて保存する
+# (例: outputs/street/)。拡張子だけが違う画像(street.jpgとstreet.heicなど)は、同じフォルダになる。
+# エラーで終了した場合に空のフォルダが残らないよう、検出が終わったこの時点で作る。
+image_output_dir = OUTPUT_DIR / args.image.stem
+try:
+    image_output_dir.mkdir(parents=True, exist_ok=True)
+except OSError as error:
+    # 同じ名前のファイルが既にある場合など
+    sys.exit(f"エラー: 結果のフォルダを作れません: {image_output_dir}({error})")
 
 # しきい値を変えた結果を上書きしないよう、ファイル名に使用したしきい値を含める(例: street_conf0.25_iou0.5)。
+# ファイル名にも画像名を含め、フォルダの外に取り出しても、どの画像の結果かわかるようにする。
 # argparseで小数にしてから文字列に戻すので、0.250と0.25のように書き方だけが違う値は同じ名前になる。
 # 同じ画像を同じしきい値で再実行した場合は、以前の結果を上書きする。
 output_name = f"{args.image.stem}_conf{args.conf}_iou{args.iou}"
 
-image_output_path = OUTPUT_DIR / f"{output_name}_detected.png"
+image_output_path = image_output_dir / f"{output_name}_detected.png"
 result.save(image_output_path)
 
 # 検出結果を、物体ごとに1行のCSVで保存する。
 # 座標は元画像の左上を原点とするピクセル単位で、(x_min, y_min)が枠の左上、(x_max, y_max)が右下。
-csv_output_path = OUTPUT_DIR / f"{output_name}_detections.csv"
+csv_output_path = image_output_dir / f"{output_name}_detections.csv"
 boxes = result.boxes
 # 信頼度の高い順に並べる(argsortは昇順なので、flipで逆にする)
 order = boxes.conf.argsort().flip(0)
